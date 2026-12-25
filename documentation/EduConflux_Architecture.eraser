@@ -1,0 +1,128 @@
+// ============================================================================
+// EduConflux: Unified Education Operations Platform
+// Eraser.io Architecture Diagram-as-Code
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. ACTORS & CLIENT PERSONAS
+// ----------------------------------------------------------------------------
+Users [icon: user, color: blue] {
+  Admin [icon: user, label: "Administrator\n(Institutional Ops)"]
+  Teacher [icon: user, label: "Faculty / Teacher\n(Classrooms & Attendance)"]
+  Student [icon: user, label: "Student\n(Timetable & Learning)"]
+  Parent [icon: user, label: "Parent\n(Progress & Alerts)"]
+}
+
+// ----------------------------------------------------------------------------
+// 2. CLIENT PRESENTATION LAYER (React 19 / TypeScript / Vite / Tailwind)
+// ----------------------------------------------------------------------------
+Frontend Application [icon: monitor, color: blue] {
+  Public Portal [icon: react, label: "Landing & Auth Portal\n(Role Switcher / Login)"]
+  Admin Dashboard [icon: react, label: "Admin Console\n(Curriculum & User Directory)"]
+  Teacher Portal [icon: react, label: "Teacher Hub\n(Attendance Register & Roster)"]
+  Student Portal [icon: react, label: "Student Portal\n(Timetable, Courses & KPIs)"]
+  Parent Portal [icon: react, label: "Parent View\n(Academic & Attendance Metrics)"]
+  Client State [icon: layers, label: "TanStack Query 5 & Context\n(Session & Cache Engine)"]
+  WebSocket Client [icon: zap, label: "STOMP.js / SockJS\n(Real-Time Classroom Client)"]
+}
+
+// ----------------------------------------------------------------------------
+// 3. API GATEWAY & NETWORK SECURITY LAYER
+// ----------------------------------------------------------------------------
+Gateway & Security [icon: shield, color: green] {
+  Reverse Proxy [icon: globe, label: "Vite Proxy / Nginx Gateway\n(Port 5173 -> 8080)"]
+  Security Filter [icon: lock, label: "Spring Security 6 Filter Chain\n(CORS & CSRF Policy)"]
+  JWT Auth Guard [icon: key, label: "Stateless JWT Auth Filter\n(HMAC-SHA256 & RBAC)"]
+}
+
+// ----------------------------------------------------------------------------
+// 4. APPLICATION SERVICE LAYER (Spring Boot 3 / Java 21)
+// ----------------------------------------------------------------------------
+Backend Services [icon: spring, color: green] {
+  Auth Controller [icon: server, label: "Auth & Identity Controller\n(/api/auth/**)"]
+  Academic Controller [icon: server, label: "Academic & Curriculum Controller\n(/api/admin/**)"]
+  Classroom Controller [icon: server, label: "Classroom & Files Controller\n(/api/classrooms/**)"]
+  Attendance Controller [icon: server, label: "Attendance & Timetable Controller\n(/api/faculty/attendance)"]
+  Dashboard Controller [icon: server, label: "Role Dashboard Controller\n(/api/{role}/dashboard)"]
+  
+  Auth Service [icon: cpu, label: "Authentication & Password Service\n(BCrypt & Token Lifecycle)"]
+  Academic Service [icon: cpu, label: "Academic Structure Service\n(Depts, Programs, Sections)"]
+  Classroom Service [icon: cpu, label: "Classroom & Learning Service\n(Announcements & Submissions)"]
+  Attendance Engine [icon: cpu, label: "Attendance Processing Engine\n(Percentage & <75% Threshold Alerts)"]
+  Storage Service [icon: cpu, label: "Blob & Storage Service\n(Multipart & Presigned URLs)"]
+  
+  STOMP Broker [icon: zap, label: "Spring STOMP Message Broker\n(Topic Dispatcher at /ws)"]
+}
+
+// ----------------------------------------------------------------------------
+// 5. PERSISTENCE & INTEGRATION LAYER
+// ----------------------------------------------------------------------------
+Persistence Layer [icon: database, color: amber] {
+  Hibernate ORM [icon: database, label: "Spring Data JPA / Hibernate\n(HikariCP Connection Pool)"]
+  S3 Client [icon: cloud, label: "Supabase / AWS S3 Client\n(SDK v2 Object Streaming)"]
+  Mail Engine [icon: mail, label: "JavaMailSender Engine\n(SMTP Notification Worker)"]
+}
+
+// ----------------------------------------------------------------------------
+// 6. DATA & FILE STORAGE LAYER
+// ----------------------------------------------------------------------------
+Data Tier [icon: hard-drive, color: purple] {
+  PostgreSQL DB [icon: postgresql, label: "PostgreSQL 16 Database\n(Users, Academic, Attendance, Timetable)"]
+  S3 Object Store [icon: aws-s3, label: "Supabase / AWS S3 Bucket\n(Syllabus, Assignments & Attachments)"]
+  Mail Server [icon: mail, label: "SMTP Gateway\n(Institutional Email Alerts)"]
+}
+
+// ============================================================================
+// DATA FLOW & INTERCONNECTS
+// ============================================================================
+
+// 1. User Interactions
+Admin > Admin Dashboard: Manages institutional hierarchy & directory
+Teacher > Teacher Portal: Marks attendance registers & manages classes
+Student > Student Portal: Checks timetable, attendance & submits tasks
+Parent > Parent Portal: Reviews linked student performance
+
+// 2. Client Internal State & WebSocket
+Admin Dashboard > Client State: Queries & Mutations
+Teacher Portal > Client State: Queries & Mutations
+Student Portal > Client State: Queries & Mutations
+Teacher Portal > WebSocket Client: Broadcasts live classroom chat
+Student Portal > WebSocket Client: Subscribes to classroom topics
+
+// 3. Network Traffic to Gateway
+Client State > Reverse Proxy: HTTPS / REST API requests
+Reverse Proxy > Security Filter: Traffic routing & CORS validation
+Security Filter > JWT Auth Guard: Bearer token validation
+WebSocket Client > STOMP Broker: WSS STOMP Handshake (/ws)
+
+// 4. Gateway to Controllers
+JWT Auth Guard > Auth Controller: Authenticated auth requests
+JWT Auth Guard > Academic Controller: Admin role-scoped endpoints
+JWT Auth Guard > Classroom Controller: Coursework & file endpoints
+JWT Auth Guard > Attendance Controller: Faculty / Student attendance calls
+JWT Auth Guard > Dashboard Controller: Personalized role KPI summaries
+
+// 5. Controllers to Domain Services
+Auth Controller > Auth Service: Invokes credential verification & tokens
+Academic Controller > Academic Service: Manages departments, programs & terms
+Classroom Controller > Classroom Service: Coordinates announcements & assignments
+Attendance Controller > Attendance Engine: Executes batch attendance & aggregates
+Classroom Controller > Storage Service: Coordinates file uploads & downloads
+
+// 6. Real-Time Chat Dispatching
+Classroom Service > STOMP Broker: Publishes messages to /topic/classroom/{id}/chat
+STOMP Broker > WebSocket Client: Pushes instant updates to enrolled students (<50ms)
+
+// 7. Domain Services to Persistence & External Integrations
+Auth Service > Hibernate ORM: User lookup & credential updates
+Academic Service > Hibernate ORM: Hierarchical CRUD operations
+Attendance Engine > Hibernate ORM: Batch persist & percentage recalcs
+Classroom Service > Hibernate ORM: Stores posts, submissions & chat logs
+Storage Service > S3 Client: Multipart upload stream
+Auth Service > Mail Engine: Dispatches password setup notification
+Attendance Engine > Mail Engine: Emits <75% low-attendance warning alerts
+
+// 8. Persistence to Physical Storage
+Hibernate ORM > PostgreSQL DB: ACID transactional SQL queries
+S3 Client > S3 Object Store: Stores course files & assignment documents
+Mail Engine > Mail Server: Transmits SMTP emails to stakeholders

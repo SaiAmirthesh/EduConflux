@@ -1,0 +1,162 @@
+// ============================================================================
+// EduConflux: Entity-Relationship Diagram (ERD)
+// Eraser.io ERD Diagram-as-Code
+// ============================================================================
+
+institution [icon: home] {
+  id bigint pk
+  name varchar(255)
+  code varchar(50)
+  is_active boolean
+}
+
+department [icon: folder] {
+  id bigint pk
+  institution_id bigint fk
+  name varchar(255)
+  code varchar(50)
+}
+
+program [icon: book] {
+  id bigint pk
+  department_id bigint fk
+  name varchar(255)
+  code varchar(50)
+  total_semesters int
+}
+
+course [icon: file-text] {
+  id bigint pk
+  program_id bigint fk
+  code varchar(50)
+  title varchar(255)
+  credits int
+  course_type varchar(50)
+}
+
+class_section [icon: users] {
+  id bigint pk
+  program_id bigint fk
+  name varchar(50)
+  semester_number int
+}
+
+user_account [icon: lock] {
+  id bigint pk
+  email varchar(255)
+  password_hash varchar(255)
+  role varchar(50)
+  first_login boolean
+  is_active boolean
+  created_at timestamp
+}
+
+student_profile [icon: user] {
+  id bigint pk
+  user_id bigint fk
+  class_section_id bigint fk
+  reg_number varchar(50)
+  full_name varchar(255)
+  status varchar(50)
+}
+
+faculty_profile [icon: user] {
+  id bigint pk
+  user_id bigint fk
+  department_id bigint fk
+  employee_id varchar(50)
+  full_name varchar(255)
+  designation varchar(100)
+}
+
+classroom [icon: monitor] {
+  id bigint pk
+  course_id bigint fk
+  class_section_id bigint fk
+  faculty_id bigint fk
+  name varchar(255)
+  invitation_code varchar(50)
+  status varchar(50)
+}
+
+timetable_entry [icon: calendar] {
+  id bigint pk
+  classroom_id bigint fk
+  day_of_week varchar(20)
+  start_time time
+  end_time time
+  room_no varchar(50)
+}
+
+attendance_record [icon: check-circle] {
+  id bigint pk
+  classroom_id bigint fk
+  student_id bigint fk
+  attendance_date date
+  status varchar(20)
+}
+
+assignment [icon: edit] {
+  id bigint pk
+  classroom_id bigint fk
+  title varchar(255)
+  instructions text
+  due_date timestamp
+  max_points int
+}
+
+submission [icon: upload] {
+  id bigint pk
+  assignment_id bigint fk
+  student_id bigint fk
+  file_url varchar(500)
+  submitted_at timestamp
+  status varchar(50)
+  grade int
+}
+
+chat_message [icon: message-square] {
+  id bigint pk
+  classroom_id bigint fk
+  user_id bigint fk
+  content text
+  message_type varchar(50)
+  created_at timestamp
+}
+
+notification [icon: bell] {
+  id bigint pk
+  user_id bigint fk
+  title varchar(255)
+  message text
+  type varchar(50)
+  is_read boolean
+  created_at timestamp
+}
+
+// Relationships & Foreign Keys
+institution.id < department.institution_id
+department.id < program.department_id
+program.id < course.program_id
+program.id < class_section.program_id
+
+user_account.id - student_profile.user_id
+user_account.id - faculty_profile.user_id
+class_section.id < student_profile.class_section_id
+department.id < faculty_profile.department_id
+
+course.id < classroom.course_id
+class_section.id < classroom.class_section_id
+faculty_profile.id < classroom.faculty_id
+
+classroom.id < timetable_entry.classroom_id
+classroom.id < attendance_record.classroom_id
+student_profile.id < attendance_record.student_id
+
+classroom.id < assignment.classroom_id
+assignment.id < submission.assignment_id
+student_profile.id < submission.student_id
+
+classroom.id < chat_message.classroom_id
+user_account.id < chat_message.user_id
+user_account.id < notification.user_id
